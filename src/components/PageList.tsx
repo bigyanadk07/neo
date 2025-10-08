@@ -1,6 +1,5 @@
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { Plus, FileText, Trash2, Star, Archive, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Page } from '@/hooks/usePages';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,8 +9,23 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from '@/components/ui/alert-dialog';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Page } from '@/hooks/usePages';
+import { useState } from 'react';
 
 interface PageListProps {
   pages: Page[];
@@ -19,6 +33,7 @@ interface PageListProps {
   onPageSelect: (id: string) => void;
   onPageCreate: () => void;
   onPageDelete: (id: string) => void;
+  onPageUpdate: (id: string, updates: Partial<Page>) => void;
 }
 
 export const PageList = ({
@@ -27,73 +42,213 @@ export const PageList = ({
   onPageSelect,
   onPageCreate,
   onPageDelete,
+  onPageUpdate,
 }: PageListProps) => {
-  return (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-subtle-border">
-        <Button
-          onClick={onPageCreate}
-          className="w-full justify-start gap-2"
-          variant="ghost"
-        >
-          <Plus className="h-4 w-4" />
-          <span>New Page</span>
-        </Button>
-      </div>
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pageToDelete, setPageToDelete] = useState<string | null>(null);
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false);
+  const [pageToRename, setPageToRename] = useState<Page | null>(null);
+  const [newTitle, setNewTitle] = useState('');
 
-      <div className="flex-1 overflow-y-auto p-2">
-        {pages.map((page) => (
-          <div
-            key={page.id}
-            className={`
-              group flex items-center justify-between gap-2 px-3 py-2 rounded-md cursor-pointer
-              transition-colors duration-200
-              ${currentPageId === page.id 
-                ? 'bg-accent text-accent-foreground' 
-                : 'hover:bg-hover-background'
-              }
-            `}
-            onClick={() => onPageSelect(page.id)}
-          >
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <FileText className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
-              <span className="text-sm truncate">{page.title}</span>
-            </div>
-            
-            {pages.length > 1 && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={(e) => e.stopPropagation()}
+  const handleDeleteClick = (pageId: string) => {
+    setPageToDelete(pageId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (pageToDelete) {
+      onPageDelete(pageToDelete);
+      setPageToDelete(null);
+    }
+    setDeleteDialogOpen(false);
+  };
+
+  const handleRenameClick = (page: Page) => {
+    setPageToRename(page);
+    setNewTitle(page.title);
+    setRenameDialogOpen(true);
+  };
+
+  const handleRenameConfirm = () => {
+    if (pageToRename) {
+      onPageUpdate(pageToRename.id, { title: newTitle });
+      setPageToRename(null);
+    }
+    setRenameDialogOpen(false);
+  };
+
+  const handleToggleFavorite = (pageId: string, currentFavorite?: boolean) => {
+    onPageUpdate(pageId, { favorite: !currentFavorite });
+  };
+
+  const handleArchive = (pageId: string) => {
+    onPageUpdate(pageId, { archived: true });
+  };
+
+  // Sort pages: favorites first, then by updated date
+  const sortedPages = [...pages]
+    .filter(page => !page.archived)
+    .sort((a, b) => {
+      if (a.favorite && !b.favorite) return -1;
+      if (!a.favorite && b.favorite) return 1;
+      return b.updatedAt.getTime() - a.updatedAt.getTime();
+    });
+
+  const favoritePages = sortedPages.filter(p => p.favorite);
+  const normalPages = sortedPages.filter(p => !p.favorite);
+
+  return (
+    <div className="p-4 space-y-2">
+      <Button
+        onClick={onPageCreate}
+        className="w-full justify-start gap-2"
+        variant="ghost"
+      >
+        <Plus className="h-4 w-4" />
+        New Page
+      </Button>
+
+      <div className="space-y-1">
+        {favoritePages.length > 0 && (
+          <div className="mb-3">
+            <p className="text-xs font-semibold text-muted-foreground px-3 py-1">
+              Favorites
+            </p>
+            {favoritePages.map((page) => (
+              <ContextMenu key={page.id}>
+                <ContextMenuTrigger>
+                  <div
+                    className={`group relative flex items-center gap-2 px-3 py-2 rounded-md cursor-pointer transition-colors ${
+                      currentPageId === page.id
+                        ? 'bg-accent text-accent-foreground'
+                        : 'hover:bg-accent/50'
+                    }`}
+                    onClick={() => onPageSelect(page.id)}
                   >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete page?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This will permanently delete "{page.title}". This action cannot be undone.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() => onPageDelete(page.id)}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleFavorite(page.id, page.favorite);
+                      }}
+                      className="flex-shrink-0"
                     >
-                      Delete
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
+                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    </button>
+                    <FileText className="h-4 w-4 flex-shrink-0" />
+                    <span className="flex-1 truncate text-sm">{page.title}</span>
+                  </div>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                  <ContextMenuItem onClick={() => handleRenameClick(page)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Rename
+                  </ContextMenuItem>
+                  <ContextMenuItem onClick={() => handleDeleteClick(page.id)}>
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </ContextMenuItem>
+                  <ContextMenuItem onClick={() => handleArchive(page.id)}>
+                    <Archive className="h-4 w-4 mr-2" />
+                    Archive
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
+            ))}
           </div>
+        )}
+
+        {normalPages.length > 0 && favoritePages.length > 0 && (
+          <p className="text-xs font-semibold text-muted-foreground px-3 py-1">
+            Pages
+          </p>
+        )}
+        
+        {normalPages.map((page) => (
+          <ContextMenu key={page.id}>
+            <ContextMenuTrigger>
+              <div
+                className={`group relative flex items-center gap-2 px-3 py-2 rounded-md cursor-pointer transition-colors ${
+                  currentPageId === page.id
+                    ? 'bg-accent text-accent-foreground'
+                    : 'hover:bg-accent/50'
+                }`}
+                onClick={() => onPageSelect(page.id)}
+              >
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleFavorite(page.id, page.favorite);
+                  }}
+                  className="flex-shrink-0"
+                >
+                  <Star
+                    className={`h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100`}
+                  />
+                </button>
+                <FileText className="h-4 w-4 flex-shrink-0" />
+                <span className="flex-1 truncate text-sm">{page.title}</span>
+              </div>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onClick={() => handleRenameClick(page)}>
+                <Edit className="h-4 w-4 mr-2" />
+                Rename
+              </ContextMenuItem>
+              <ContextMenuItem onClick={() => handleDeleteClick(page.id)}>
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </ContextMenuItem>
+              <ContextMenuItem onClick={() => handleArchive(page.id)}>
+                <Archive className="h-4 w-4 mr-2" />
+                Archive
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
         ))}
       </div>
+
+      {/* Rename Dialog */}
+      <Dialog open={renameDialogOpen} onOpenChange={setRenameDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename Page</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Page title"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleRenameConfirm();
+              }
+            }}
+          />
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setRenameDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleRenameConfirm}>Rename</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Page?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

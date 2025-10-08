@@ -2,6 +2,9 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Editor } from '@/components/Editor';
 import { usePages } from '@/hooks/usePages';
+import { useState, useEffect } from 'react';
+
+const WORKSPACE_NAME_KEY = 'workspace-name';
 
 const Index = () => {
   const {
@@ -13,6 +16,14 @@ const Index = () => {
     updatePage,
     deletePage,
   } = usePages();
+
+  const [workspaceName, setWorkspaceName] = useState(() => {
+    return localStorage.getItem(WORKSPACE_NAME_KEY) || 'My Workspace';
+  });
+
+  useEffect(() => {
+    localStorage.setItem(WORKSPACE_NAME_KEY, workspaceName);
+  }, [workspaceName]);
 
   const handlePageCreate = () => {
     createPage('Untitled');
@@ -33,11 +44,18 @@ const Index = () => {
           onPageSelect={setCurrentPageId}
           onPageCreate={handlePageCreate}
           onPageDelete={deletePage}
+          onPageUpdate={updatePage}
+          workspaceName={workspaceName}
+          onWorkspaceNameChange={setWorkspaceName}
         />
         
         <main className="flex-1 overflow-hidden">
           {currentPage ? (
-            <Editor page={currentPage} onUpdate={handlePageUpdate} />
+            <Editor
+              page={currentPage}
+              onUpdate={handlePageUpdate}
+              onPageCreate={handlePageCreate}
+            />
           ) : (
             <div className="h-full flex items-center justify-center text-muted-foreground">
               <div className="text-center">

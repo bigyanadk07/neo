@@ -6,6 +6,8 @@ export interface Page {
   content: string;
   createdAt: Date;
   updatedAt: Date;
+  favorite?: boolean;
+  archived?: boolean;
 }
 
 const STORAGE_KEY = 'notion-pages';

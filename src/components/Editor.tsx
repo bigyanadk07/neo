@@ -8,16 +8,30 @@ import Paragraph from '@editorjs/paragraph';
 import Checklist from '@editorjs/checklist';
 import Quote from '@editorjs/quote';
 import CodeTool from '@editorjs/code';
+import { Plus, MoreVertical, FileDown, Palette, Type, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { ThemeToggle } from './ThemeToggle';
+import { toast } from 'sonner';
 
 interface EditorProps {
   page: Page;
   onUpdate: (updates: Partial<Page>) => void;
+  onPageCreate: () => void;
 }
 
-export const Editor = ({ page, onUpdate }: EditorProps) => {
+export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
   const [title, setTitle] = useState(page.title);
   const editorRef = useRef<EditorJS | null>(null);
   const holderRef = useRef<HTMLDivElement>(null);
+  const [showWordCount, setShowWordCount] = useState(false);
+  const [wordCount, setWordCount] = useState(0);
 
   useEffect(() => {
     setTitle(page.title);
@@ -80,6 +94,13 @@ export const Editor = ({ page, onUpdate }: EditorProps) => {
         onChange: async () => {
           const data = await editor.save();
           onUpdate({ content: JSON.stringify(data) });
+          
+          // Calculate word count
+          const text = data.blocks
+            .map((block: any) => block.data.text || '')
+            .join(' ');
+          const words = text.trim().split(/\s+/).filter(Boolean);
+          setWordCount(words.length);
         },
         minHeight: 0,
       });
@@ -110,8 +131,71 @@ export const Editor = ({ page, onUpdate }: EditorProps) => {
     }
   };
 
+  const handleExport = async () => {
+    if (editorRef.current) {
+      const data = await editorRef.current.save();
+      const content = JSON.stringify(data, null, 2);
+      const blob = new Blob([content], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${page.title}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Page exported successfully');
+    }
+  };
+
+  const handleChangeBackground = () => {
+    toast.info('Background customization coming soon');
+  };
+
   return (
     <div className="h-full flex flex-col bg-editor-background">
+      {/* Header with tab and controls */}
+      <div className="border-b border-subtle-border px-6 py-3 flex items-center justify-between bg-background">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-accent rounded-md">
+            <FileText className="h-4 w-4" />
+            <span className="text-sm font-medium">{page.title}</span>
+          </div>
+          <Button
+            onClick={onPageCreate}
+            size="sm"
+            variant="ghost"
+            className="h-8 w-8 p-0"
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={handleExport}>
+                <FileDown className="h-4 w-4 mr-2" />
+                Export
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleChangeBackground}>
+                <Palette className="h-4 w-4 mr-2" />
+                Change Page Background
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setShowWordCount(!showWordCount)}>
+                <Type className="h-4 w-4 mr-2" />
+                {showWordCount ? 'Hide' : 'Show'} Word Count
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
       <div className="max-w-4xl w-full mx-auto px-8 py-12 flex-1 flex flex-col overflow-y-auto">
         <Input
           value={title}
@@ -128,8 +212,9 @@ export const Editor = ({ page, onUpdate }: EditorProps) => {
         />
       </div>
 
-      <div className="border-t border-subtle-border px-8 py-3 text-xs text-muted-foreground">
-        Last edited {page.updatedAt.toLocaleString()}
+      <div className="border-t border-subtle-border px-8 py-3 text-xs text-muted-foreground flex items-center justify-between">
+        <span>Last edited {page.updatedAt.toLocaleString()}</span>
+        {showWordCount && <span>{wordCount} words</span>}
       </div>
     </div>
   );
