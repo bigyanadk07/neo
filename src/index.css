@@ -109,3 +109,29 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Editor.js custom styles */
+.ce-block__content,
+.ce-toolbar__content {
+  max-width: 100%;
+}
+
+.codex-editor__redactor {
+  padding-bottom: 0 !important;
+}
+
+.ce-block {
+  @apply my-2;
+}
+
+.ce-paragraph {
+  @apply text-base leading-relaxed;
+}
+
+.ce-header {
+  @apply font-bold;
+}
+
+.codex-editor--empty .ce-block:first-child::before {
+  @apply text-muted-foreground/40;
+}

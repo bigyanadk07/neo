@@ -2,12 +2,14 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
+  SidebarFooter,
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { PageList } from './PageList';
 import { Page } from '@/hooks/usePages';
 import { BookOpen } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
 interface AppSidebarProps {
   pages: Page[];
@@ -50,6 +52,13 @@ export const AppSidebar = ({
           />
         )}
       </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-4">
+        <div className="flex items-center justify-between">
+          {open && <span className="text-sm text-muted-foreground">Theme</span>}
+          <ThemeToggle />
+        </div>
+      </SidebarFooter>
 
       <div className="absolute top-4 right-2">
         <SidebarTrigger />
