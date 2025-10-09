@@ -110,34 +110,82 @@ All colors MUST be HSL.
   }
 }
 
-/* Editor.js custom styles */
-.ce-block__content,
-.ce-toolbar__content {
-  max-width: 100%;
+/* EditorJS custom styles */
+.codex-editor {
+  @apply text-foreground;
 }
 
 .codex-editor__redactor {
-  padding-bottom: 0 !important;
+  @apply pb-40;
 }
 
-.ce-block {
-  @apply my-2;
+.ce-block__content {
+  @apply max-w-none;
 }
 
-.ce-paragraph {
-  @apply text-base leading-relaxed;
+.ce-toolbar__content {
+  @apply max-w-none;
 }
 
-.ce-header {
-  @apply font-bold;
+.ce-inline-toolbar {
+  @apply bg-popover border border-border rounded-lg shadow-lg;
 }
 
-.codex-editor--empty .ce-block:first-child::before {
-  @apply text-muted-foreground/40;
+.ce-inline-tool {
+  @apply text-foreground hover:bg-accent;
 }
 
-.ce-toolbar__settings-btn {
-  @apply text-foreground;
+.ce-inline-tool svg {
+  @apply w-4 h-4;
+}
+
+.ce-conversion-toolbar {
+  @apply bg-popover border border-border rounded-lg;
+}
+
+.ce-settings {
+  @apply bg-popover border border-border rounded-lg;
+}
+
+.ce-settings__button {
+  @apply text-foreground hover:bg-accent;
+}
+
+.ce-settings__button svg {
+  @apply w-4 h-4;
+}
+
+.ce-toolbox {
+  @apply bg-popover border border-border rounded-lg shadow-lg;
+}
+
+.ce-toolbox__button {
+  @apply text-foreground hover:bg-accent;
+}
+
+/* Image tool styles */
+.cdx-block.image-tool {
+  @apply my-4;
+}
+
+.cdx-block.image-tool .cdx-input {
+  @apply bg-background border border-border rounded px-3 py-2 text-foreground;
+}
+
+.image-tool__caption {
+  @apply text-sm text-muted-foreground mt-2;
+}
+
+.image-tool__image {
+  @apply rounded-lg max-w-full;
+}
+
+.image-tool__image-preloader {
+  @apply bg-muted animate-pulse rounded-lg;
+}
+
+.image-tool__image-picture {
+  @apply max-w-full h-auto;
 }
 
 /* Progress Tool Styles */

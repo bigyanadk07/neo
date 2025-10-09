@@ -1,4 +1,4 @@
-import { Plus, FileText, Trash2, Star, Archive, Edit, FolderPlus, Folder, X } from 'lucide-react';
+import { Plus, FileText, Trash2, Star, Archive, Edit, FolderPlus, Folder, X, FolderInput, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Page, PageGroup } from '@/hooks/usePages';
 import { useState } from 'react';
@@ -18,6 +18,9 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
 } from '@/components/ui/context-menu';
 import {
   Dialog,
@@ -203,6 +206,28 @@ export const GroupedPageList = ({
                 <Edit className="h-4 w-4 mr-2" />
                 Rename
               </ContextMenuItem>
+              <ContextMenuSub>
+                <ContextMenuSubTrigger>
+                  <FolderInput className="h-4 w-4 mr-2" />
+                  Add to Group
+                  <ChevronRight className="h-4 w-4 ml-auto" />
+                </ContextMenuSubTrigger>
+                <ContextMenuSubContent>
+                  {groups.map(group => (
+                    <ContextMenuItem
+                      key={group.id}
+                      onClick={() => onPageUpdate(page.id, { groupId: group.id })}
+                    >
+                      {group.name}
+                    </ContextMenuItem>
+                  ))}
+                  {groups.length === 0 && (
+                    <ContextMenuItem disabled>
+                      No groups available
+                    </ContextMenuItem>
+                  )}
+                </ContextMenuSubContent>
+              </ContextMenuSub>
               <ContextMenuItem onClick={() => handleDeleteClick(page.id)}>
                 <Trash2 className="h-4 w-4 mr-2" />
                 Delete

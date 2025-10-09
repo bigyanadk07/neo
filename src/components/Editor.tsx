@@ -9,8 +9,11 @@ import Checklist from '@editorjs/checklist';
 import Quote from '@editorjs/quote';
 import CodeTool from '@editorjs/code';
 import Table from '@editorjs/table';
+import ImageTool from '@editorjs/image';
 import ProgressTool from './editorjs-tools/ProgressTool';
-import { Plus, MoreVertical, FileDown, Palette, Type, FileText } from 'lucide-react';
+import { Plus, MoreVertical, FileDown, Palette, Type, FileText, X } from 'lucide-react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -26,9 +29,11 @@ interface EditorProps {
   page: Page;
   onUpdate: (updates: Partial<Page>) => void;
   onPageCreate: () => void;
+  onClose?: () => void;
+  showCloseButton?: boolean;
 }
 
-export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
+export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton }: EditorProps) => {
   const [title, setTitle] = useState(page.title);
   const editorRef = useRef<EditorJS | null>(null);
   const holderRef = useRef<HTMLDivElement>(null);
@@ -90,6 +95,35 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
           code: CodeTool,
           table: Table,
           progress: ProgressTool,
+          image: {
+            class: ImageTool,
+            config: {
+              uploader: {
+                uploadByFile: async (file: File) => {
+                  return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                      resolve({
+                        success: 1,
+                        file: {
+                          url: e.target?.result as string,
+                        },
+                      });
+                    };
+                    reader.readAsDataURL(file);
+                  });
+                },
+                uploadByUrl: async (url: string) => {
+                  return {
+                    success: 1,
+                    file: {
+                      url,
+                    },
+                  };
+                },
+              },
+            },
+          },
           paragraph: {
             class: Paragraph,
             inlineToolbar: true,
@@ -135,7 +169,7 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
     }
   };
 
-  const handleExport = async () => {
+  const handleExportJSON = async () => {
     if (editorRef.current) {
       const data = await editorRef.current.save();
       const content = JSON.stringify(data, null, 2);
@@ -146,7 +180,29 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
       a.download = `${page.title}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Page exported successfully');
+      toast.success('Page exported as JSON');
+    }
+  };
+
+  const handleExportPDF = async () => {
+    if (holderRef.current) {
+      try {
+        const canvas = await html2canvas(holderRef.current, {
+          scale: 2,
+          backgroundColor: null,
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'px',
+          format: [canvas.width, canvas.height],
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save(`${page.title}.pdf`);
+        toast.success('Page exported as PDF');
+      } catch (error) {
+        toast.error('Failed to export PDF');
+      }
     }
   };
 
@@ -158,10 +214,20 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
     <div key={page.id} className="h-full flex flex-col bg-editor-background animate-fade-in">
       {/* Header with tab and controls */}
       <div className="border-b border-subtle-border px-6 py-3 flex items-center justify-between bg-background">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-accent rounded-md">
             <FileText className="h-4 w-4" />
-            <span className="text-sm font-medium">{page.title}</span>
+            <span className="text-sm font-medium max-w-[200px] truncate">{page.title}</span>
+            {showCloseButton && onClose && (
+              <Button
+                onClick={onClose}
+                size="sm"
+                variant="ghost"
+                className="h-5 w-5 p-0 hover:bg-destructive/20"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            )}
           </div>
           <Button
             onClick={onPageCreate}
@@ -182,9 +248,13 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onClick={handleExport}>
+              <DropdownMenuItem onClick={handleExportJSON}>
                 <FileDown className="h-4 w-4 mr-2" />
-                Export
+                Export as JSON
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportPDF}>
+                <FileDown className="h-4 w-4 mr-2" />
+                Export as PDF
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleChangeBackground}>
                 <Palette className="h-4 w-4 mr-2" />
