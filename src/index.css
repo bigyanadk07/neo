@@ -135,3 +135,57 @@ All colors MUST be HSL.
 .codex-editor--empty .ce-block:first-child::before {
   @apply text-muted-foreground/40;
 }
+
+.ce-toolbar__settings-btn {
+  @apply text-foreground;
+}
+
+/* Progress Tool Styles */
+.progress-tool {
+  @apply my-4 space-y-3;
+}
+
+.progress-tool__input {
+  @apply w-full px-3 py-2 text-sm border rounded-md bg-background text-foreground border-input;
+}
+
+.progress-tool__slider-container {
+  @apply flex items-center gap-3;
+}
+
+.progress-tool__slider {
+  @apply flex-1 h-2 rounded-lg appearance-none cursor-pointer bg-secondary;
+}
+
+.progress-tool__slider::-webkit-slider-thumb {
+  @apply appearance-none w-4 h-4 rounded-full bg-primary cursor-pointer;
+}
+
+.progress-tool__slider::-moz-range-thumb {
+  @apply w-4 h-4 rounded-full bg-primary cursor-pointer border-0;
+}
+
+.progress-tool__value {
+  @apply text-sm font-medium text-foreground min-w-[3rem] text-right;
+}
+
+.progress-tool__bar-container {
+  @apply w-full h-3 bg-secondary rounded-full overflow-hidden;
+}
+
+.progress-tool__bar {
+  @apply h-full bg-primary transition-all duration-300 rounded-full;
+}
+
+/* Table Styles */
+.tc-table {
+  @apply border-collapse w-full;
+}
+
+.tc-table__cell {
+  @apply border border-border p-2 text-sm;
+}
+
+.tc-row .tc-table__cell {
+  @apply bg-background;
+}

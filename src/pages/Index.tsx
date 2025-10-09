@@ -9,12 +9,16 @@ const WORKSPACE_NAME_KEY = 'workspace-name';
 const Index = () => {
   const {
     pages,
+    groups,
     currentPage,
     currentPageId,
     setCurrentPageId,
     createPage,
     updatePage,
     deletePage,
+    createGroup,
+    updateGroup,
+    deleteGroup,
   } = usePages();
 
   const [workspaceName, setWorkspaceName] = useState(() => {
@@ -40,11 +44,15 @@ const Index = () => {
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar
           pages={pages}
+          groups={groups}
           currentPageId={currentPageId}
           onPageSelect={setCurrentPageId}
           onPageCreate={handlePageCreate}
           onPageDelete={deletePage}
           onPageUpdate={updatePage}
+          onGroupCreate={createGroup}
+          onGroupUpdate={updateGroup}
+          onGroupDelete={deleteGroup}
           workspaceName={workspaceName}
           onWorkspaceNameChange={setWorkspaceName}
         />

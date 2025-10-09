@@ -8,9 +8,17 @@ export interface Page {
   updatedAt: Date;
   favorite?: boolean;
   archived?: boolean;
+  groupId?: string;
+}
+
+export interface PageGroup {
+  id: string;
+  name: string;
+  createdAt: Date;
 }
 
 const STORAGE_KEY = 'notion-pages';
+const GROUPS_STORAGE_KEY = 'notion-groups';
 
 const getInitialPages = (): Page[] => {
   const stored = localStorage.getItem(STORAGE_KEY);
@@ -52,8 +60,21 @@ Happy writing! ✨`,
   return [welcomePage];
 };
 
+const getInitialGroups = (): PageGroup[] => {
+  const stored = localStorage.getItem(GROUPS_STORAGE_KEY);
+  if (stored) {
+    const groups = JSON.parse(stored);
+    return groups.map((g: any) => ({
+      ...g,
+      createdAt: new Date(g.createdAt),
+    }));
+  }
+  return [];
+};
+
 export const usePages = () => {
   const [pages, setPages] = useState<Page[]>(getInitialPages);
+  const [groups, setGroups] = useState<PageGroup[]>(getInitialGroups);
   const [currentPageId, setCurrentPageId] = useState<string | null>(() => {
     const pages = getInitialPages();
     return pages.length > 0 ? pages[0].id : null;
@@ -62,6 +83,10 @@ export const usePages = () => {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
   }, [pages]);
+
+  useEffect(() => {
+    localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(groups));
+  }, [groups]);
 
   const createPage = (title: string = 'Untitled') => {
     const newPage: Page = {
@@ -93,15 +118,43 @@ export const usePages = () => {
     }
   };
 
+  const createGroup = (name: string) => {
+    const newGroup: PageGroup = {
+      id: Date.now().toString(),
+      name,
+      createdAt: new Date(),
+    };
+    setGroups([...groups, newGroup]);
+    return newGroup;
+  };
+
+  const updateGroup = (id: string, name: string) => {
+    setGroups(groups.map(group => 
+      group.id === id ? { ...group, name } : group
+    ));
+  };
+
+  const deleteGroup = (id: string) => {
+    // Move pages from deleted group to ungrouped
+    setPages(pages.map(page => 
+      page.groupId === id ? { ...page, groupId: undefined } : page
+    ));
+    setGroups(groups.filter(group => group.id !== id));
+  };
+
   const currentPage = pages.find(page => page.id === currentPageId) || null;
 
   return {
     pages,
+    groups,
     currentPage,
     currentPageId,
     setCurrentPageId,
     createPage,
     updatePage,
     deletePage,
+    createGroup,
+    updateGroup,
+    deleteGroup,
   };
 };

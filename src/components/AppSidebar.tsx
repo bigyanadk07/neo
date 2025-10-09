@@ -3,38 +3,50 @@ import {
   SidebarContent,
   SidebarHeader,
   SidebarTrigger,
+  SidebarFooter,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { PageList } from './PageList';
-import { Page } from '@/hooks/usePages';
-import { BookOpen, Edit2, Check } from 'lucide-react';
+import { GroupedPageList } from './GroupedPageList';
+import { ArchiveView } from './ArchiveView';
+import { Page, PageGroup } from '@/hooks/usePages';
+import { BookOpen, Edit2, Check, Archive } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
 interface AppSidebarProps {
   pages: Page[];
+  groups: PageGroup[];
   currentPageId: string | null;
   onPageSelect: (id: string) => void;
   onPageCreate: () => void;
   onPageDelete: (id: string) => void;
   onPageUpdate: (id: string, updates: Partial<Page>) => void;
+  onGroupCreate: (name: string) => void;
+  onGroupUpdate: (id: string, name: string) => void;
+  onGroupDelete: (id: string) => void;
   workspaceName: string;
   onWorkspaceNameChange: (name: string) => void;
 }
 
 export const AppSidebar = ({
   pages,
+  groups,
   currentPageId,
   onPageSelect,
   onPageCreate,
   onPageDelete,
   onPageUpdate,
+  onGroupCreate,
+  onGroupUpdate,
+  onGroupDelete,
   workspaceName,
   onWorkspaceNameChange,
 }: AppSidebarProps) => {
   const { open } = useSidebar();
   const [isEditingWorkspace, setIsEditingWorkspace] = useState(false);
   const [tempWorkspaceName, setTempWorkspaceName] = useState(workspaceName);
+  const [showArchive, setShowArchive] = useState(false);
 
   const handleWorkspaceNameSave = () => {
     onWorkspaceNameChange(tempWorkspaceName);
@@ -89,17 +101,41 @@ export const AppSidebar = ({
       </SidebarHeader>
 
       <SidebarContent>
-        {open && (
-          <PageList
+        {open && !showArchive && (
+          <GroupedPageList
             pages={pages}
+            groups={groups}
             currentPageId={currentPageId}
             onPageSelect={onPageSelect}
             onPageCreate={onPageCreate}
             onPageDelete={onPageDelete}
             onPageUpdate={onPageUpdate}
+            onGroupCreate={onGroupCreate}
+            onGroupUpdate={onGroupUpdate}
+            onGroupDelete={onGroupDelete}
+          />
+        )}
+        {open && showArchive && (
+          <ArchiveView
+            pages={pages}
+            onPageUpdate={onPageUpdate}
+            onPageDelete={onPageDelete}
           />
         )}
       </SidebarContent>
+
+      {open && (
+        <SidebarFooter className="border-t border-sidebar-border p-2">
+          <Button
+            onClick={() => setShowArchive(!showArchive)}
+            variant="ghost"
+            className="w-full justify-start gap-2"
+          >
+            <Archive className="h-4 w-4" />
+            {showArchive ? 'Back to Pages' : 'Archive'}
+          </Button>
+        </SidebarFooter>
+      )}
 
       <div className="absolute top-4 right-2">
         <SidebarTrigger />

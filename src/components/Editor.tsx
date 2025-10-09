@@ -8,6 +8,8 @@ import Paragraph from '@editorjs/paragraph';
 import Checklist from '@editorjs/checklist';
 import Quote from '@editorjs/quote';
 import CodeTool from '@editorjs/code';
+import Table from '@editorjs/table';
+import ProgressTool from './editorjs-tools/ProgressTool';
 import { Plus, MoreVertical, FileDown, Palette, Type, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -86,6 +88,8 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
             inlineToolbar: true,
           },
           code: CodeTool,
+          table: Table,
+          progress: ProgressTool,
           paragraph: {
             class: Paragraph,
             inlineToolbar: true,
@@ -151,7 +155,7 @@ export const Editor = ({ page, onUpdate, onPageCreate }: EditorProps) => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-editor-background">
+    <div key={page.id} className="h-full flex flex-col bg-editor-background animate-fade-in">
       {/* Header with tab and controls */}
       <div className="border-b border-subtle-border px-6 py-3 flex items-center justify-between bg-background">
         <div className="flex items-center gap-4">
