@@ -11,6 +11,7 @@ import CodeTool from '@editorjs/code';
 import Table from '@editorjs/table';
 import ImageTool from '@editorjs/image';
 import ProgressTool from './editorjs-tools/ProgressTool';
+import HighlightTool from './editorjs-tools/HighlightTool';
 import { Plus, MoreVertical, FileDown, Palette, Type, FileText, X } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -95,6 +96,7 @@ export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton 
           code: CodeTool,
           table: Table,
           progress: ProgressTool,
+          highlight: HighlightTool,
           image: {
             class: ImageTool,
             config: {

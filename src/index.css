@@ -32,6 +32,8 @@ All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
+    --warning: 45 100% 51%;
+
     --border: 0 0% 90%;
     --input: 0 0% 90%;
     --ring: 250 70% 60%;
@@ -80,6 +82,8 @@ All colors MUST be HSL.
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
+
+    --warning: 45 100% 51%;
 
     --border: 0 0% 20%;
     --input: 0 0% 20%;
@@ -188,7 +192,29 @@ All colors MUST be HSL.
   @apply max-w-full h-auto;
 }
 
-/* Progress Tool Styles */
+/* Highlight Tool Styles */
+.highlight-text {
+  background-color: hsl(var(--warning) / 0.3);
+  color: inherit;
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+/* Splash Screen Styles */
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.bg-gradient-to-r {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
 .progress-tool {
   @apply my-4 space-y-3;
 }

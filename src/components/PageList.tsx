@@ -1,4 +1,4 @@
-import { Plus, FileText, Trash2, Star, Archive, Edit, FolderInput, ChevronRight } from 'lucide-react';
+import { Plus, FileText, Trash2, Star, Archive, Edit, FolderInput, ChevronRight, Columns2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -35,6 +35,7 @@ interface PageListProps {
   groups: PageGroup[];
   currentPageId: string | null;
   onPageSelect: (id: string) => void;
+  onOpenInSplitView?: (id: string) => void;
   onPageCreate: () => void;
   onPageDelete: (id: string) => void;
   onPageUpdate: (id: string, updates: Partial<Page>) => void;
@@ -45,6 +46,7 @@ export const PageList = ({
   groups,
   currentPageId,
   onPageSelect,
+  onOpenInSplitView,
   onPageCreate,
   onPageDelete,
   onPageUpdate,
@@ -144,6 +146,12 @@ export const PageList = ({
                   </div>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
+                  {onOpenInSplitView && (
+                    <ContextMenuItem onClick={() => onOpenInSplitView(page.id)}>
+                      <Columns2 className="h-4 w-4 mr-2" />
+                      Open in Split View
+                    </ContextMenuItem>
+                  )}
                   <ContextMenuItem onClick={() => handleRenameClick(page)}>
                     <Edit className="h-4 w-4 mr-2" />
                     Rename
@@ -217,6 +225,12 @@ export const PageList = ({
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent>
+              {onOpenInSplitView && (
+                <ContextMenuItem onClick={() => onOpenInSplitView(page.id)}>
+                  <Columns2 className="h-4 w-4 mr-2" />
+                  Open in Split View
+                </ContextMenuItem>
+              )}
               <ContextMenuItem onClick={() => handleRenameClick(page)}>
                 <Edit className="h-4 w-4 mr-2" />
                 Rename

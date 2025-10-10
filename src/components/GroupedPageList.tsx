@@ -1,4 +1,4 @@
-import { Plus, FileText, Trash2, Star, Archive, Edit, FolderPlus, Folder, X, FolderInput, ChevronRight } from 'lucide-react';
+import { Plus, FileText, Trash2, Star, Archive, Edit, FolderPlus, Folder, X, FolderInput, ChevronRight, Columns2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Page, PageGroup } from '@/hooks/usePages';
 import { useState } from 'react';
@@ -36,6 +36,7 @@ interface GroupedPageListProps {
   groups: PageGroup[];
   currentPageId: string | null;
   onPageSelect: (id: string) => void;
+  onOpenInSplitView?: (id: string) => void;
   onPageCreate: () => void;
   onPageDelete: (id: string) => void;
   onPageUpdate: (id: string, updates: Partial<Page>) => void;
@@ -49,6 +50,7 @@ export const GroupedPageList = ({
   groups,
   currentPageId,
   onPageSelect,
+  onOpenInSplitView,
   onPageCreate,
   onPageDelete,
   onPageUpdate,
@@ -202,6 +204,12 @@ export const GroupedPageList = ({
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent>
+              {onOpenInSplitView && (
+                <ContextMenuItem onClick={() => onOpenInSplitView(page.id)}>
+                  <Columns2 className="h-4 w-4 mr-2" />
+                  Open in Split View
+                </ContextMenuItem>
+              )}
               <ContextMenuItem onClick={() => handleRenameClick(page)}>
                 <Edit className="h-4 w-4 mr-2" />
                 Rename

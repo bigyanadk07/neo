@@ -19,6 +19,7 @@ interface AppSidebarProps {
   groups: PageGroup[];
   currentPageId: string | null;
   onPageSelect: (id: string) => void;
+  onOpenInSplitView?: (id: string) => void;
   onPageCreate: () => void;
   onPageDelete: (id: string) => void;
   onPageUpdate: (id: string, updates: Partial<Page>) => void;
@@ -34,6 +35,7 @@ export const AppSidebar = ({
   groups,
   currentPageId,
   onPageSelect,
+  onOpenInSplitView,
   onPageCreate,
   onPageDelete,
   onPageUpdate,
@@ -107,6 +109,7 @@ export const AppSidebar = ({
             groups={groups}
             currentPageId={currentPageId}
             onPageSelect={onPageSelect}
+            onOpenInSplitView={onOpenInSplitView}
             onPageCreate={onPageCreate}
             onPageDelete={onPageDelete}
             onPageUpdate={onPageUpdate}

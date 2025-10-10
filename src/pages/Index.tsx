@@ -1,6 +1,7 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Editor } from '@/components/Editor';
+import { SplashScreen } from '@/components/SplashScreen';
 import { usePages } from '@/hooks/usePages';
 import { useState, useEffect } from 'react';
 import {
@@ -30,24 +31,40 @@ const Index = () => {
     return localStorage.getItem(WORKSPACE_NAME_KEY) || 'My Workspace';
   });
 
-  const [openPageIds, setOpenPageIds] = useState<string[]>(() => {
-    return currentPageId ? [currentPageId] : [];
+  const [openPageIds, setOpenPageIds] = useState<string[]>([]);
+  const [showSplash, setShowSplash] = useState(() => {
+    return !localStorage.getItem('splash-shown');
   });
 
   useEffect(() => {
     localStorage.setItem(WORKSPACE_NAME_KEY, workspaceName);
   }, [workspaceName]);
 
-  useEffect(() => {
-    if (currentPageId && !openPageIds.includes(currentPageId)) {
-      setOpenPageIds([...openPageIds, currentPageId]);
-    }
-  }, [currentPageId]);
+  const handleSplashComplete = () => {
+    localStorage.setItem('splash-shown', 'true');
+    setShowSplash(false);
+  };
 
   const handlePageSelect = (pageId: string) => {
     setCurrentPageId(pageId);
-    if (!openPageIds.includes(pageId)) {
-      setOpenPageIds([...openPageIds, pageId]);
+    // Single view - replace current page
+    setOpenPageIds([pageId]);
+  };
+
+  const handleOpenInSplitView = (pageId: string) => {
+    if (openPageIds.length === 0) {
+      setOpenPageIds([pageId]);
+      setCurrentPageId(pageId);
+    } else if (openPageIds.length === 1) {
+      // Open in split view (max 2)
+      if (!openPageIds.includes(pageId)) {
+        setOpenPageIds([...openPageIds, pageId]);
+      }
+      setCurrentPageId(pageId);
+    } else {
+      // Already 2 open, replace the second one
+      setOpenPageIds([openPageIds[0], pageId]);
+      setCurrentPageId(pageId);
     }
   };
 
@@ -72,14 +89,25 @@ const Index = () => {
     }
   };
 
+  if (showSplash) {
+    return <SplashScreen onComplete={handleSplashComplete} />;
+  }
+
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-screen flex w-full bg-background relative">
+        {/* App Title */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 py-3">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+            NeoNotes
+          </h1>
+        </div>
         <AppSidebar
           pages={pages}
           groups={groups}
           currentPageId={currentPageId}
           onPageSelect={handlePageSelect}
+          onOpenInSplitView={handleOpenInSplitView}
           onPageCreate={handlePageCreate}
           onPageDelete={deletePage}
           onPageUpdate={updatePage}
