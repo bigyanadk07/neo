@@ -12,6 +12,7 @@ import Table from '@editorjs/table';
 import ImageTool from '@editorjs/image';
 import ProgressTool from './editorjs-tools/ProgressTool';
 import HighlightTool from './editorjs-tools/HighlightTool';
+import HighlightBlockTool from './editorjs-tools/HighlightBlockTool';
 import { Plus, MoreVertical, FileDown, Palette, Type, FileText, X } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -77,7 +78,7 @@ export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton 
             class: Header,
             config: {
               placeholder: 'Enter a header',
-              levels: [1, 2, 3],
+              levels: [1, 2, 3, 4, 5],
               defaultLevel: 2,
             },
           },
@@ -96,6 +97,7 @@ export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton 
           code: CodeTool,
           table: Table,
           progress: ProgressTool,
+          highlightBlock: HighlightBlockTool,
           highlight: HighlightTool,
           image: {
             class: ImageTool,
@@ -278,7 +280,7 @@ export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton 
           onChange={(e) => handleTitleChange(e.target.value)}
           onKeyDown={handleTitleKeyDown}
           placeholder="Untitled"
-          className="text-4xl font-bold border-0 px-0 focus-visible:ring-0 focus-visible:ring-offset-0 mb-8 bg-transparent placeholder:text-muted-foreground/40"
+          className="text-6xl font-bold border-0 px-0 focus-visible:ring-0 focus-visible:ring-offset-0 mb-8 bg-transparent placeholder:text-muted-foreground/40"
         />
         
         <div 

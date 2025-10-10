@@ -95,14 +95,16 @@ const Index = () => {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex w-full bg-background relative">
-        {/* App Title */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 py-3">
+      <div className="min-h-screen flex flex-col w-full bg-background">
+        {/* App Title Bar */}
+        <div className="border-b border-subtle-border bg-background px-6 py-4 flex items-center justify-center">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
             NeoNotes
           </h1>
         </div>
-        <AppSidebar
+        
+        <div className="flex flex-1 overflow-hidden">
+          <AppSidebar
           pages={pages}
           groups={groups}
           currentPageId={currentPageId}
@@ -118,7 +120,7 @@ const Index = () => {
           onWorkspaceNameChange={setWorkspaceName}
         />
 
-        <main className="flex-1 overflow-hidden">
+          <main className="flex-1 overflow-hidden">
           {openPageIds.length > 0 ? (
             <ResizablePanelGroup direction="horizontal">
               {openPageIds.map((pageId, index) => {
@@ -151,7 +153,8 @@ const Index = () => {
               </div>
             </div>
           )}
-        </main>
+          </main>
+        </div>
       </div>
     </SidebarProvider>
   );
