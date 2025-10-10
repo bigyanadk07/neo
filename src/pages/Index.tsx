@@ -99,7 +99,7 @@ const Index = () => {
         {/* App Title Bar */}
         <div className="border-b border-subtle-border bg-background px-6 py-4 flex items-center justify-center">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-            NeoNotes
+            Neo
           </h1>
         </div>
         

@@ -19,8 +19,8 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
       }`}
     >
       <div className="text-center animate-fade-in">
-        <h1 className="text-6xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-          NeoNotes
+        <h1 className="text-8xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+          Neo
         </h1>
         <p className="mt-4 text-muted-foreground text-lg">Your modern note-taking companion</p>
       </div>

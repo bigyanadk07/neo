@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Page } from '@/hooks/usePages';
+import { TableOfContents } from './TableOfContents';
 import EditorJS, { OutputData } from '@editorjs/editorjs';
 import Header from '@editorjs/header';
 import List from '@editorjs/list';
@@ -215,7 +216,9 @@ export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton 
   };
 
   return (
-    <div key={page.id} className="h-full flex flex-col bg-editor-background animate-fade-in">
+    <div key={page.id} className="h-full flex flex-col bg-editor-background animate-fade-in relative">
+      <TableOfContents editorHolderId="editorjs" />
+      
       {/* Header with tab and controls */}
       <div className="border-b border-subtle-border px-6 py-3 flex items-center justify-between bg-background">
         <div className="flex items-center gap-2">
@@ -280,7 +283,7 @@ export const Editor = ({ page, onUpdate, onPageCreate, onClose, showCloseButton 
           onChange={(e) => handleTitleChange(e.target.value)}
           onKeyDown={handleTitleKeyDown}
           placeholder="Untitled"
-          className="text-6xl font-bold border-0 px-0 focus-visible:ring-0 focus-visible:ring-offset-0 mb-8 bg-transparent placeholder:text-muted-foreground/40"
+          className="text-8xl font-bold border-0 px-0 focus-visible:ring-0 focus-visible:ring-offset-0 mb-8 bg-transparent placeholder:text-muted-foreground/40"
         />
         
         <div 
