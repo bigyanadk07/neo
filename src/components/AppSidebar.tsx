@@ -9,7 +9,7 @@ import {
 import { GroupedPageList } from './GroupedPageList';
 import { ArchiveView } from './ArchiveView';
 import { Page, PageGroup } from '@/hooks/usePages';
-import { BookOpen, Edit2, Check, Archive } from 'lucide-react';
+import { Edit2, Check, Archive } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -59,7 +59,6 @@ export const AppSidebar = ({
     <Sidebar className={open ? 'w-64' : 'w-16'} collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border p-4">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-primary flex-shrink-0" />
           {open && (
             <div className="flex items-center gap-2 flex-1 min-w-0">
               {isEditingWorkspace ? (
